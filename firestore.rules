@@ -1,0 +1,562 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core helper primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isBoundedString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidStringArray(arr, maxItems, maxItemLen) {
+      return arr is list && arr.size() <= maxItems && (
+        arr.size() == 0 || (arr[0] is string && arr[0].size() <= maxItemLen)
+      );
+    }
+
+    // Validation Blueprints
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'seeded', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'seeded', 'createdAt', 'updatedAt'])
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && isNonEmptyString(data.email, 254)
+        && isNonEmptyString(data.displayName, 120)
+        && (!('photoURL' in data) || isBoundedString(data.photoURL, 500))
+        && data.seeded is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPipelineMetrics(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'totalPostsFound', 'totalPostsDelta', 'relevantJobs',
+          'relevantMatchPct', 'recruitersExtracted', 'recruitersVerifiedPct',
+          'emailsSent', 'deliveryRatePct', 'lastSyncedAgo', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'totalPostsFound', 'totalPostsDelta', 'relevantJobs',
+          'relevantMatchPct', 'recruitersExtracted', 'recruitersVerifiedPct',
+          'emailsSent', 'deliveryRatePct', 'lastSyncedAgo', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.totalPostsFound is number && data.totalPostsFound >= 0
+        && isBoundedString(data.totalPostsDelta, 40)
+        && data.relevantJobs is number && data.relevantJobs >= 0
+        && isBoundedString(data.relevantMatchPct, 40)
+        && data.recruitersExtracted is number && data.recruitersExtracted >= 0
+        && isBoundedString(data.recruitersVerifiedPct, 40)
+        && data.emailsSent is number && data.emailsSent >= 0
+        && isBoundedString(data.deliveryRatePct, 80)
+        && isBoundedString(data.lastSyncedAgo, 80)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChartDayPoint(data, userId) {
+      return data.keys().hasAll(['ownerId', 'dayIndex', 'date', 'totalPosts', 'relevantJobs', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'dayIndex', 'date', 'totalPosts', 'relevantJobs', 'createdAt', 'updatedAt'])
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.dayIndex is number && data.dayIndex >= 0 && data.dayIndex <= 31
+        && isNonEmptyString(data.date, 32)
+        && data.totalPosts is number && data.totalPosts >= 0
+        && data.relevantJobs is number && data.relevantJobs >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidKeywordMonitor(data, userId) {
+      return data.keys().hasAll(['ownerId', 'query', 'region', 'engagement', 'active', 'postsMatched24h', 'lastScanAgo', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'query', 'region', 'engagement', 'active', 'postsMatched24h', 'lastScanAgo', 'createdAt', 'updatedAt'])
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isNonEmptyString(data.query, 200)
+        && isNonEmptyString(data.region, 120)
+        && data.engagement in ['C2C', 'W2', 'Hotlist', 'Full-time', 'All']
+        && data.active is bool
+        && data.postsMatched24h is number && data.postsMatched24h >= 0
+        && isBoundedString(data.lastScanAgo, 60)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidJobPost(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'company', 'location', 'workMode', 'engagement',
+          'recruiterName', 'recruiterEmail', 'postedAgo', 'postedTimestamp',
+          'status', 'matchScore', 'keywords', 'rateRange', 'linkedinUrl',
+          'postSnippet', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'company', 'location', 'workMode', 'engagement',
+          'recruiterId', 'recruiterName', 'recruiterEmail', 'postedAgo', 'postedTimestamp',
+          'status', 'matchScore', 'keywords', 'rateRange', 'linkedinUrl',
+          'postSnippet', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isNonEmptyString(data.title, 200)
+        && isNonEmptyString(data.company, 160)
+        && isNonEmptyString(data.location, 160)
+        && data.workMode in ['Remote', 'Hybrid', 'On-site']
+        && data.engagement in ['C2C', 'W2', 'Hotlist', 'Full-time']
+        && (!('recruiterId' in data) || data.recruiterId == null || isBoundedString(data.recruiterId, 128))
+        && isBoundedString(data.recruiterName, 120)
+        && isBoundedString(data.recruiterEmail, 254)
+        && isBoundedString(data.postedAgo, 60)
+        && data.postedTimestamp is number
+        && data.status in ['Extracted', 'Pending Email', 'Email Sent', 'New Match']
+        && data.matchScore is number && data.matchScore >= 0 && data.matchScore <= 100
+        && isValidStringArray(data.keywords, 15, 60)
+        && isBoundedString(data.rateRange, 80)
+        && isBoundedString(data.linkedinUrl, 500)
+        && isBoundedString(data.postSnippet, 2000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRecruiter(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'title', 'company', 'email', 'linkedinUrl',
+          'location', 'verification', 'outreachStatus', 'matchedJobsCount',
+          'specialty', 'lastActivity', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'title', 'company', 'email', 'linkedinUrl', 'phone',
+          'location', 'verification', 'outreachStatus', 'matchedJobsCount',
+          'specialty', 'lastActivity', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isNonEmptyString(data.name, 120)
+        && isNonEmptyString(data.title, 140)
+        && isNonEmptyString(data.company, 160)
+        && isNonEmptyString(data.email, 254)
+        && isBoundedString(data.linkedinUrl, 500)
+        && (!('phone' in data) || isBoundedString(data.phone, 40))
+        && isBoundedString(data.location, 120)
+        && data.verification in ['Verified', 'Pending', 'Bounced']
+        && data.outreachStatus in ['Not Contacted', 'Queued', 'Contacted', 'Replied']
+        && data.matchedJobsCount is number && data.matchedJobsCount >= 0
+        && isBoundedString(data.specialty, 160)
+        && isBoundedString(data.lastActivity, 60)
+        && isBoundedString(data.notes, 1500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEmailMessage(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'recruiterId', 'recruiterName', 'recruiterEmail', 'company',
+          'jobTitle', 'subject', 'body', 'templateName', 'attachmentName',
+          'status', 'timestampLabel', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'recruiterId', 'recruiterName', 'recruiterEmail', 'company',
+          'jobId', 'jobTitle', 'subject', 'body', 'templateName', 'attachmentName',
+          'status', 'timestampLabel', 'opened', 'replied', 'bounceReason',
+          'rejectionReason', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isBoundedString(data.recruiterId, 128)
+        && isBoundedString(data.recruiterName, 120)
+        && isBoundedString(data.recruiterEmail, 254)
+        && isBoundedString(data.company, 160)
+        && (!('jobId' in data) || data.jobId == null || isBoundedString(data.jobId, 128))
+        && isBoundedString(data.jobTitle, 200)
+        && isBoundedString(data.subject, 300)
+        && isBoundedString(data.body, 6000)
+        && isBoundedString(data.templateName, 120)
+        && isBoundedString(data.attachmentName, 160)
+        && data.status in ['Pending', 'Sent', 'Bounced', 'Rejected']
+        && isBoundedString(data.timestampLabel, 80)
+        && (!('opened' in data) || data.opened is bool)
+        && (!('replied' in data) || data.replied is bool)
+        && (!('bounceReason' in data) || data.bounceReason == null || isBoundedString(data.bounceReason, 500))
+        && (!('rejectionReason' in data) || data.rejectionReason == null || isBoundedString(data.rejectionReason, 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEmailTemplate(data, userId) {
+      return data.keys().hasAll(['ownerId', 'name', 'category', 'subject', 'body', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'name', 'category', 'subject', 'body', 'createdAt', 'updatedAt'])
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isNonEmptyString(data.name, 120)
+        && isBoundedString(data.category, 80)
+        && isBoundedString(data.subject, 300)
+        && isBoundedString(data.body, 6000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidActivityEvent(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'description', 'category', 'worker',
+          'timeAgo', 'timestamp', 'itemsProcessed', 'status', 'sortOrder',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'description', 'category', 'worker',
+          'timeAgo', 'timestamp', 'itemsProcessed', 'status', 'sortOrder',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isBoundedString(data.title, 140)
+        && isBoundedString(data.description, 400)
+        && data.category in ['LinkedIn Scan', 'Extraction', 'Outreach', 'System']
+        && isBoundedString(data.worker, 80)
+        && isBoundedString(data.timeAgo, 60)
+        && isBoundedString(data.timestamp, 60)
+        && isBoundedString(data.itemsProcessed, 60)
+        && data.status in ['Success', 'Pending', 'Failed']
+        && data.sortOrder is number
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAppNotification(data, userId) {
+      return data.keys().hasAll(['ownerId', 'message', 'timeAgo', 'read', 'targetRoute', 'sortOrder', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'message', 'timeAgo', 'read', 'targetRoute', 'sortOrder', 'createdAt', 'updatedAt'])
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isBoundedString(data.message, 300)
+        && isBoundedString(data.timeAgo, 60)
+        && data.read is bool
+        && data.targetRoute in ['dashboard', 'job-search', 'recruiter-database', 'email-automation', 'activity-log', 'settings']
+        && data.sortOrder is number
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAppSettings(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'autoScanIntervalMinutes', 'autoScanEnabled', 'dailyEmailLimit',
+          'autoExtractRecruiters', 'requireManualApproval', 'workingHoursStart',
+          'workingHoursEnd', 'senderName', 'senderEmail', 'senderSignature',
+          'excludedKeywords', 'targetEngagements', 'notifyOnHighMatch',
+          'notifyOnBounce', 'notifyOnReply', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'autoScanIntervalMinutes', 'autoScanEnabled', 'dailyEmailLimit',
+          'autoExtractRecruiters', 'requireManualApproval', 'workingHoursStart',
+          'workingHoursEnd', 'senderName', 'senderEmail', 'senderSignature',
+          'excludedKeywords', 'targetEngagements', 'notifyOnHighMatch',
+          'notifyOnBounce', 'notifyOnReply', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.autoScanIntervalMinutes is number && data.autoScanIntervalMinutes >= 5 && data.autoScanIntervalMinutes <= 1440
+        && data.autoScanEnabled is bool
+        && data.dailyEmailLimit is number && data.dailyEmailLimit >= 1 && data.dailyEmailLimit <= 1000
+        && data.autoExtractRecruiters is bool
+        && data.requireManualApproval is bool
+        && isBoundedString(data.workingHoursStart, 16)
+        && isBoundedString(data.workingHoursEnd, 16)
+        && isBoundedString(data.senderName, 120)
+        && isBoundedString(data.senderEmail, 254)
+        && isBoundedString(data.senderSignature, 1000)
+        && isValidStringArray(data.excludedKeywords, 50, 80)
+        && isValidStringArray(data.targetEngagements, 10, 40)
+        && data.notifyOnHighMatch is bool
+        && data.notifyOnBounce is bool
+        && data.notifyOnReply is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // User Profile Root Document
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'seeded', 'updatedAt']);
+      allow delete: if false;
+
+      // Metrics Subcollection
+      match /metrics/{metricId} {
+        allow get: if isValidId(userId) && isValidId(metricId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId) && isValidId(metricId)
+          && isOwner(userId)
+          && isValidPipelineMetrics(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isVerifiedUser()
+          && isValidId(userId) && isValidId(metricId)
+          && isOwner(userId)
+          && isValidPipelineMetrics(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'totalPostsFound', 'totalPostsDelta', 'relevantJobs', 'relevantMatchPct',
+            'recruitersExtracted', 'recruitersVerifiedPct', 'emailsSent',
+            'deliveryRatePct', 'lastSyncedAgo', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(metricId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+      }
+
+      // Chart Days Subcollection
+      match /chartDays/{dayId} {
+        allow get: if isValidId(userId) && isValidId(dayId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId) && isValidId(dayId)
+          && isOwner(userId)
+          && isValidChartDayPoint(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isVerifiedUser()
+          && isValidId(userId) && isValidId(dayId)
+          && isOwner(userId)
+          && isValidChartDayPoint(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['totalPosts', 'relevantJobs', 'updatedAt']);
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(dayId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+      }
+
+      // Keyword Monitors Subcollection
+      match /monitors/{monitorId} {
+        allow get: if isValidId(userId) && isValidId(monitorId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId) && isValidId(monitorId)
+          && isOwner(userId)
+          && isValidKeywordMonitor(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isVerifiedUser()
+          && isValidId(userId) && isValidId(monitorId)
+          && isOwner(userId)
+          && isValidKeywordMonitor(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['active', 'postsMatched24h', 'lastScanAgo', 'query', 'region', 'engagement', 'updatedAt']);
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(monitorId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+      }
+
+      // Job Posts Subcollection
+      match /jobs/{jobId} {
+        allow get: if isValidId(userId) && isValidId(jobId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId) && isValidId(jobId)
+          && isOwner(userId)
+          && isValidJobPost(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isVerifiedUser()
+          && isValidId(userId) && isValidId(jobId)
+          && isOwner(userId)
+          && isValidJobPost(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'recruiterId', 'recruiterName', 'recruiterEmail', 'status', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(jobId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+      }
+
+      // Recruiters Subcollection
+      match /recruiters/{recruiterId} {
+        allow get: if isValidId(userId) && isValidId(recruiterId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId) && isValidId(recruiterId)
+          && isOwner(userId)
+          && isValidRecruiter(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isVerifiedUser()
+          && isValidId(userId) && isValidId(recruiterId)
+          && isOwner(userId)
+          && isValidRecruiter(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'verification', 'outreachStatus', 'matchedJobsCount', 'specialty',
+            'lastActivity', 'notes', 'title', 'company', 'email', 'linkedinUrl', 'phone', 'location', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(recruiterId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+      }
+
+      // Emails Subcollection
+      match /emails/{emailId} {
+        allow get: if isValidId(userId) && isValidId(emailId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId) && isValidId(emailId)
+          && isOwner(userId)
+          && isValidEmailMessage(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isVerifiedUser()
+          && isValidId(userId) && isValidId(emailId)
+          && isOwner(userId)
+          && existing().status != 'Sent'
+          && isValidEmailMessage(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'recruiterEmail', 'subject', 'body', 'templateName', 'status',
+            'timestampLabel', 'bounceReason', 'rejectionReason', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(emailId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+      }
+
+      // Email Templates Subcollection
+      match /templates/{templateId} {
+        allow get: if isValidId(userId) && isValidId(templateId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId) && isValidId(templateId)
+          && isOwner(userId)
+          && isValidEmailTemplate(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isVerifiedUser()
+          && isValidId(userId) && isValidId(templateId)
+          && isOwner(userId)
+          && isValidEmailTemplate(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'subject', 'body', 'updatedAt']);
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(templateId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+      }
+
+      // Activity Events Subcollection
+      match /activities/{activityId} {
+        allow get: if isValidId(userId) && isValidId(activityId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId) && isValidId(activityId)
+          && isOwner(userId)
+          && isValidActivityEvent(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if false;
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(activityId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+      }
+
+      // Notifications Subcollection
+      match /notifications/{notificationId} {
+        allow get: if isValidId(userId) && isValidId(notificationId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId) && isValidId(notificationId)
+          && isOwner(userId)
+          && isValidAppNotification(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isVerifiedUser()
+          && isValidId(userId) && isValidId(notificationId)
+          && isOwner(userId)
+          && isValidAppNotification(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['read', 'updatedAt']);
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(notificationId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+      }
+
+      // Settings Subcollection
+      match /settings/{settingId} {
+        allow get: if isValidId(userId) && isValidId(settingId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId) && isValidId(settingId)
+          && isOwner(userId)
+          && isValidAppSettings(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isVerifiedUser()
+          && isValidId(userId) && isValidId(settingId)
+          && isOwner(userId)
+          && isValidAppSettings(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'autoScanIntervalMinutes', 'autoScanEnabled', 'dailyEmailLimit',
+            'autoExtractRecruiters', 'requireManualApproval', 'workingHoursStart',
+            'workingHoursEnd', 'senderName', 'senderEmail', 'senderSignature',
+            'excludedKeywords', 'targetEngagements', 'notifyOnHighMatch',
+            'notifyOnBounce', 'notifyOnReply', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(settingId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}

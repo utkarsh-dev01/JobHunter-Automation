@@ -1,0 +1,370 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated JobHunter operator profile and workspace root document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "seeded": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "seeded", "createdAt", "updatedAt"]
+    },
+    "PipelineMetrics": {
+      "title": "PipelineMetrics",
+      "description": "Aggregated KPI counters for the recruitment pipeline overview.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "totalPostsFound": { "type": "number" },
+        "totalPostsDelta": { "type": "string", "maxLength": 40 },
+        "relevantJobs": { "type": "number" },
+        "relevantMatchPct": { "type": "string", "maxLength": 40 },
+        "recruitersExtracted": { "type": "number" },
+        "recruitersVerifiedPct": { "type": "string", "maxLength": 40 },
+        "emailsSent": { "type": "number" },
+        "deliveryRatePct": { "type": "string", "maxLength": 80 },
+        "lastSyncedAgo": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "totalPostsFound",
+        "totalPostsDelta",
+        "relevantJobs",
+        "relevantMatchPct",
+        "recruitersExtracted",
+        "recruitersVerifiedPct",
+        "emailsSent",
+        "deliveryRatePct",
+        "lastSyncedAgo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChartDayPoint": {
+      "title": "ChartDayPoint",
+      "description": "Daily job discovery bar chart data point.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "dayIndex": { "type": "number" },
+        "date": { "type": "string", "maxLength": 32 },
+        "totalPosts": { "type": "number" },
+        "relevantJobs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "dayIndex", "date", "totalPosts", "relevantJobs", "createdAt", "updatedAt"]
+    },
+    "KeywordMonitor": {
+      "title": "KeywordMonitor",
+      "description": "LinkedIn keyword monitor configuration.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "query": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "region": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "engagement": { "type": "string", "enum": ["C2C", "W2", "Hotlist", "Full-time", "All"] },
+        "active": { "type": "boolean" },
+        "postsMatched24h": { "type": "number" },
+        "lastScanAgo": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "query", "region", "engagement", "active", "postsMatched24h", "lastScanAgo", "createdAt", "updatedAt"]
+    },
+    "JobPost": {
+      "title": "JobPost",
+      "description": "Matched LinkedIn job opportunity.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "company": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "workMode": { "type": "string", "enum": ["Remote", "Hybrid", "On-site"] },
+        "engagement": { "type": "string", "enum": ["C2C", "W2", "Hotlist", "Full-time"] },
+        "recruiterId": { "type": "string", "maxLength": 128 },
+        "recruiterName": { "type": "string", "maxLength": 120 },
+        "recruiterEmail": { "type": "string", "maxLength": 254 },
+        "postedAgo": { "type": "string", "maxLength": 60 },
+        "postedTimestamp": { "type": "number" },
+        "status": { "type": "string", "enum": ["Extracted", "Pending Email", "Email Sent", "New Match"] },
+        "matchScore": { "type": "number" },
+        "keywords": { "type": "array" },
+        "rateRange": { "type": "string", "maxLength": 80 },
+        "linkedinUrl": { "type": "string", "maxLength": 500 },
+        "postSnippet": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "company",
+        "location",
+        "workMode",
+        "engagement",
+        "recruiterName",
+        "recruiterEmail",
+        "postedAgo",
+        "postedTimestamp",
+        "status",
+        "matchScore",
+        "keywords",
+        "rateRange",
+        "linkedinUrl",
+        "postSnippet",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Recruiter": {
+      "title": "Recruiter",
+      "description": "Extracted staffing and recruiting contact.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "company": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "email": { "type": "string", "minLength": 1, "maxLength": 254 },
+        "linkedinUrl": { "type": "string", "maxLength": 500 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "location": { "type": "string", "maxLength": 120 },
+        "verification": { "type": "string", "enum": ["Verified", "Pending", "Bounced"] },
+        "outreachStatus": { "type": "string", "enum": ["Not Contacted", "Queued", "Contacted", "Replied"] },
+        "matchedJobsCount": { "type": "number" },
+        "specialty": { "type": "string", "maxLength": 160 },
+        "lastActivity": { "type": "string", "maxLength": 60 },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "title",
+        "company",
+        "email",
+        "linkedinUrl",
+        "location",
+        "verification",
+        "outreachStatus",
+        "matchedJobsCount",
+        "specialty",
+        "lastActivity",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EmailMessage": {
+      "title": "EmailMessage",
+      "description": "Outreach email draft, sent message, bounce, or rejected draft.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "recruiterId": { "type": "string", "maxLength": 128 },
+        "recruiterName": { "type": "string", "maxLength": 120 },
+        "recruiterEmail": { "type": "string", "maxLength": 254 },
+        "company": { "type": "string", "maxLength": 160 },
+        "jobId": { "type": "string", "maxLength": 128 },
+        "jobTitle": { "type": "string", "maxLength": 200 },
+        "subject": { "type": "string", "maxLength": 300 },
+        "body": { "type": "string", "maxLength": 6000 },
+        "templateName": { "type": "string", "maxLength": 120 },
+        "attachmentName": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["Pending", "Sent", "Bounced", "Rejected"] },
+        "timestampLabel": { "type": "string", "maxLength": 80 },
+        "opened": { "type": "boolean" },
+        "replied": { "type": "boolean" },
+        "bounceReason": { "type": "string", "maxLength": 500 },
+        "rejectionReason": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "recruiterId",
+        "recruiterName",
+        "recruiterEmail",
+        "company",
+        "jobTitle",
+        "subject",
+        "body",
+        "templateName",
+        "attachmentName",
+        "status",
+        "timestampLabel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EmailTemplate": {
+      "title": "EmailTemplate",
+      "description": "Reusable email outreach template with placeholder variables.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 80 },
+        "subject": { "type": "string", "maxLength": 300 },
+        "body": { "type": "string", "maxLength": 6000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "category", "subject", "body", "createdAt", "updatedAt"]
+    },
+    "ActivityEvent": {
+      "title": "ActivityEvent",
+      "description": "Audit log event for scans, extractions, and outreach actions.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 400 },
+        "category": { "type": "string", "enum": ["LinkedIn Scan", "Extraction", "Outreach", "System"] },
+        "worker": { "type": "string", "maxLength": 80 },
+        "timeAgo": { "type": "string", "maxLength": 60 },
+        "timestamp": { "type": "string", "maxLength": 60 },
+        "itemsProcessed": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["Success", "Pending", "Failed"] },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "description",
+        "category",
+        "worker",
+        "timeAgo",
+        "timestamp",
+        "itemsProcessed",
+        "status",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Header notification item.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "message": { "type": "string", "maxLength": 300 },
+        "timeAgo": { "type": "string", "maxLength": 60 },
+        "read": { "type": "boolean" },
+        "targetRoute": {
+          "type": "string",
+          "enum": ["dashboard", "job-search", "recruiter-database", "email-automation", "activity-log", "settings"]
+        },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "message", "timeAgo", "read", "targetRoute", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Workspace automation, quota, and sender configuration.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "autoScanIntervalMinutes": { "type": "number" },
+        "autoScanEnabled": { "type": "boolean" },
+        "dailyEmailLimit": { "type": "number" },
+        "autoExtractRecruiters": { "type": "boolean" },
+        "requireManualApproval": { "type": "boolean" },
+        "workingHoursStart": { "type": "string", "maxLength": 16 },
+        "workingHoursEnd": { "type": "string", "maxLength": 16 },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "senderEmail": { "type": "string", "maxLength": 254 },
+        "senderSignature": { "type": "string", "maxLength": 1000 },
+        "excludedKeywords": { "type": "array" },
+        "targetEngagements": { "type": "array" },
+        "notifyOnHighMatch": { "type": "boolean" },
+        "notifyOnBounce": { "type": "boolean" },
+        "notifyOnReply": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "autoScanIntervalMinutes",
+        "autoScanEnabled",
+        "dailyEmailLimit",
+        "autoExtractRecruiters",
+        "requireManualApproval",
+        "workingHoursStart",
+        "workingHoursEnd",
+        "senderName",
+        "senderEmail",
+        "senderSignature",
+        "excludedKeywords",
+        "targetEngagements",
+        "notifyOnHighMatch",
+        "notifyOnBounce",
+        "notifyOnReply",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profile and workspace root."
+    },
+    "/users/{userId}/metrics/{metricId}": {
+      "schema": { "$ref": "#/entities/PipelineMetrics" },
+      "description": "Aggregated KPI summary document for the user's pipeline."
+    },
+    "/users/{userId}/chartDays/{dayId}": {
+      "schema": { "$ref": "#/entities/ChartDayPoint" },
+      "description": "Daily job discovery metrics for the 7-day dashboard chart."
+    },
+    "/users/{userId}/monitors/{monitorId}": {
+      "schema": { "$ref": "#/entities/KeywordMonitor" },
+      "description": "LinkedIn keyword monitors configured by the user."
+    },
+    "/users/{userId}/jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/JobPost" },
+      "description": "Matched job posts discovered by keyword monitors."
+    },
+    "/users/{userId}/recruiters/{recruiterId}": {
+      "schema": { "$ref": "#/entities/Recruiter" },
+      "description": "Recruiter contacts directory."
+    },
+    "/users/{userId}/emails/{emailId}": {
+      "schema": { "$ref": "#/entities/EmailMessage" },
+      "description": "Email automation queue, sent history, bounced, and rejected drafts."
+    },
+    "/users/{userId}/templates/{templateId}": {
+      "schema": { "$ref": "#/entities/EmailTemplate" },
+      "description": "Editable email outreach templates."
+    },
+    "/users/{userId}/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/ActivityEvent" },
+      "description": "Chronological automation activity log."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "In-app notifications for the user."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "User automation and sender settings."
+    }
+  }
+}

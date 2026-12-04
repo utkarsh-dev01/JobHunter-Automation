@@ -1,0 +1,553 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — JobHunter LinkedIn Job Automation System</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="e04cc14171b9df7c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy-ground': '#0B1120',
+        'card-surface': '#151F32',
+        'electric-blue': '#3B82F6',
+        'cyan-accent': '#06B6D4',
+        'surface': '#0B1120',
+        'on-surface': '#F8FAFC',
+        'surface-container-low': '#11192B',
+        'surface-container': '#151F32',
+        'surface-container-high': '#1E293B',
+        'surface-container-highest': '#2A3040',
+        'on-surface-variant': '#94A3B8',
+        'outline': '#334155',
+        'outline-variant': '#1E293B',
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1E3A8A',
+        'on-primary-container': '#D8E2FF',
+        'secondary': '#06B6D4',
+        'on-secondary': '#001F26',
+        'secondary-container': '#003640',
+        'on-secondary-container': '#ACEDFF',
+        'success': '#10B981',
+        'on-success': '#022C22',
+        'success-container': '#064E3B',
+        'on-success-container': '#A7F3D0',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'warning-container': '#78350F',
+        'on-warning-container': '#FDE68A',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#7F1D1D',
+        'on-error-container': '#FECACA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-navy-ground text-on-surface font-body antialiased">
+  <div class="min-h-screen flex bg-navy-ground text-on-surface">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-navy-ground/80 z-30 hidden lg:hidden" onclick="toggleMobileSidebar()"></div>
+
+    <!-- Collapsible Left Sidebar -->
+    <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-40 min-h-screen w-60 bg-surface-container-low border-r border-outline-variant flex flex-col justify-between transition-transform duration-surface-enter ease-surface-enter -translate-x-full lg:translate-x-0 shrink-0">
+      <div class="flex flex-col">
+        <!-- Brand Header -->
+        <div class="h-16 px-4 border-b border-outline-variant flex items-center justify-between gap-2">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded bg-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-on-primary text-[20px]" aria-hidden="true">radar</span>
+            </div>
+            <div class="sidebar-label flex flex-col min-w-0">
+              <span class="font-headline text-title-lg text-on-surface leading-tight">JobHunter</span>
+              <span class="font-label text-label-sm text-cyan-accent leading-tight">Automation</span>
+            </div>
+          </a>
+          <button type="button" onclick="toggleSidebarCollapse()" aria-label="Collapse sidebar" class="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span id="collapse-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">dock_to_left</span>
+          </button>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav aria-label="Main navigation" class="p-3 flex flex-col gap-1">
+          <a href="../dashboard/Dashboard.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-container/50 text-on-primary-container border border-electric-blue/30 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] text-electric-blue shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dashboard</span>
+            <span class="sidebar-label font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="../job-search/JobSearch.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">work_outline</span>
+            <span class="sidebar-label font-label text-label-lg">Job Search</span>
+          </a>
+          <a href="../recruiter-database/RecruiterDatabase.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">group</span>
+            <span class="sidebar-label font-label text-label-lg">Recruiter Database</span>
+          </a>
+          <a href="../email-automation/EmailAutomation.html" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">mail</span>
+              <span class="sidebar-label font-label text-label-lg">Email Automation</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="sidebar-label inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-primary text-on-primary tabular-nums">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">12</span>
+            </span>
+          </a>
+          <a href="../activity-log/ActivityLog.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">history</span>
+            <span class="sidebar-label font-label text-label-lg">Activity Log</span>
+          </a>
+          <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">settings</span>
+            <span class="sidebar-label font-label text-label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer Status -->
+      <div class="p-3 border-t border-outline-variant">
+        <div class="bg-card-surface border border-outline-variant rounded p-3 flex items-center gap-2.5">
+          <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <div class="sidebar-label flex flex-col min-w-0">
+            <span class="font-label text-label-sm text-on-surface">Workers Online</span>
+            <span class="font-body text-body-sm text-on-surface-variant tabular-nums">Synced 4m ago</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Navigation Bar -->
+      <header class="h-16 bg-surface-container-low border-b border-outline-variant px-6 flex items-center justify-between gap-4 sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="toggleMobileSidebar()" aria-label="Open menu" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+          <div class="flex flex-col">
+            <h1 class="font-headline text-title-lg text-on-surface">Dashboard</h1>
+            <p class="font-body text-body-sm text-on-surface-variant hidden sm:block">Overview of LinkedIn discovery, recruiter extraction, and email outreach</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant">
+            <span class="w-2 h-2 rounded-full bg-cyan-accent" aria-hidden="true"></span>
+            <span class="font-label text-label-sm text-on-surface-variant tabular-nums">Next auto-scan in 18m</span>
+          </div>
+
+          <!-- Notifications Dropdown -->
+          <div class="relative">
+            <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="toggleNotifications()" aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover:text-on-surface hover:border-outline transition-colors duration-state-change cursor-pointer">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+              <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-cyan-accent"></span>
+            </button>
+            <div id="notifications-popover" class="hidden absolute right-0 mt-2 w-80 bg-card-surface border border-outline rounded-md shadow-xl p-3 z-30">
+              <div class="flex items-center justify-between pb-2 mb-2 border-b border-outline-variant">
+                <span class="font-title text-title-md text-on-surface">Notifications</span>
+                <span class="font-label text-label-sm text-cyan-accent tabular-nums">3 unread</span>
+              </div>
+              <ul class="flex flex-col gap-2">
+                <li class="p-2 rounded bg-surface-container-low border border-outline-variant">
+                  <p class="font-body text-body-sm text-on-surface">18 new Java Developer (C2C) posts matched in United States</p>
+                  <span class="font-label text-label-sm text-on-surface-variant tabular-nums">6m ago</span>
+                </li>
+                <li class="p-2 rounded bg-surface-container-low border border-outline-variant">
+                  <p class="font-body text-body-sm text-on-surface">12 outreach emails queued for approval</p>
+                  <span class="font-label text-label-sm text-on-surface-variant tabular-nums">22m ago</span>
+                </li>
+                <li class="p-2 rounded bg-surface-container-low border border-outline-variant">
+                  <p class="font-body text-body-sm text-on-surface">2 duplicate recruiter profiles flagged in database</p>
+                  <span class="font-label text-label-sm text-on-surface-variant tabular-nums">1h ago</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Profile -->
+          <div class="flex items-center gap-2.5 pl-3 border-l border-outline-variant">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCepG6RgXrmUTbzzJie2Kumfw9JGyX9KiR2Oa1PGaGG_pAOSAVw4Mx_GQVdfvXAW6vkkmroiHRomv0ZZJ8buZOxb0qJ2jWBnM2TaXm23Rk1ZrPVhsaYUcWscxjcRHLkvQhO0WFMKBKUp2bkaG5rMtf1EQigRlB1z0m76IbPVcYxd_FL-eGczwzfeCOklWuYFtTEF18xDO23He9C0aCHItc9w8qxOfpi6OjfdkMxKXfMWuHD9cWH" alt="Alex Rivera" class="w-9 h-9 rounded-full object-cover border border-outline" data-stitch-original-src="6c40c411ac1cfc6f===../../images/avatar_alex.jpg">
+            <div class="hidden sm:flex flex-col">
+              <span class="font-title text-title-md text-on-surface leading-tight">Alex Rivera</span>
+              <span class="font-label text-label-sm text-on-surface-variant leading-tight">Recruitment Ops</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Page Body -->
+      <main class="flex-1 p-6 max-w-[1440px] w-full mx-auto flex flex-col gap-6">
+        <!-- Quick Action & Status Header -->
+        <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h2 class="font-headline text-headline-md text-on-surface">Recruitment Pipeline Overview</h2>
+            <p class="font-body text-body-sm text-on-surface-variant">Real-time metrics for December 3, 2026 across 7 active LinkedIn keyword monitors.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="simulateDashboardRefresh()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface-container-high text-on-surface border border-outline hover:border-electric-blue transition-colors duration-state-change cursor-pointer">
+              <span id="refresh-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+              <span class="font-label text-label-lg">Sync Metrics</span>
+            </button>
+            <a href="../job-search/JobSearch.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-electric-blue transition-colors duration-state-change cursor-pointer">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">rocket_launch</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Start New Search</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Success Feedback Banner (toggleable via Sync Metrics) -->
+        <div id="sync-banner" class="hidden items-center justify-between gap-3 px-4 py-3 rounded-md bg-success-container border border-success/40 text-on-success-container">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+            <span class="font-body text-body-sm">Pipeline metrics synchronized with LinkedIn &amp; Gmail workers.</span>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;sync-banner&#39;).classList.add(&#39;hidden&#39;)" class="font-label text-label-sm underline">Dismiss</button>
+        </div>
+
+        <!-- 4 KPI Statistics Cards -->
+        <section aria-label="Key statistics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+          <!-- Card 1: Total Posts Found -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-card-surface border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-3 h-full">
+            <header class="flex items-center justify-between gap-3">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-variant">Total Posts Found</h3>
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-primary-container text-on-primary-container">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">article</span>
+              </span>
+            </header>
+            <div class="flex items-baseline justify-between gap-3">
+              <p data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">1,482</p>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm bg-success-container text-on-success-container px-2 py-0.5 rounded-full tabular-nums">+14.2%</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Last 24 hours across US feeds</p>
+          </article>
+
+          <!-- Card 2: Relevant Jobs -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-card-surface border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-3 h-full">
+            <header class="flex items-center justify-between gap-3">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-variant">Relevant Jobs</h3>
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-secondary-container text-on-secondary-container">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">filter_alt</span>
+              </span>
+            </header>
+            <div class="flex items-baseline justify-between gap-3">
+              <p data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">386</p>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm bg-success-container text-on-success-container px-2 py-0.5 rounded-full tabular-nums">26.0% match</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Filtered for C2C, W2, Java &amp; Bench</p>
+          </article>
+
+          <!-- Card 3: Recruiters Extracted -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-card-surface border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-3 h-full">
+            <header class="flex items-center justify-between gap-3">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-variant">Recruiters Extracted</h3>
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-primary-container text-on-primary-container">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person_search</span>
+              </span>
+            </header>
+            <div class="flex items-baseline justify-between gap-3">
+              <p data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">249</p>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full tabular-nums">94% verified</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Public emails &amp; LinkedIn profiles</p>
+          </article>
+
+          <!-- Card 4: Emails Sent -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-card-surface border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-3 h-full">
+            <header class="flex items-center justify-between gap-3">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-variant">Emails Sent</h3>
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-success-container text-on-success-container">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">send</span>
+              </span>
+            </header>
+            <div class="flex items-baseline justify-between gap-3">
+              <p data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">194</p>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm bg-warning-container text-on-warning-container px-2 py-0.5 rounded-full tabular-nums">12 pending</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">98.5% Gmail delivery rate</p>
+          </article>
+        </section>
+
+        <!-- Chart + Recent Automation Activity -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+          <!-- Job Discovery Activity Chart (2 cols) -->
+          <article class="lg:col-span-2 bg-card-surface border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-4">
+            <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="font-title text-title-lg text-on-surface">Job Discovery Activity</h3>
+                <p class="font-body text-body-sm text-on-surface-variant">Posts discovered vs. relevant opportunities extracted (Last 7 days)</p>
+              </div>
+              <div class="flex items-center gap-4">
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface-variant">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-electric-blue" aria-hidden="true"></span>
+                  Total Posts
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface-variant">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-cyan-accent" aria-hidden="true"></span>
+                  Relevant Jobs
+                </span>
+              </div>
+            </header>
+
+            <!-- Clean SVG Bar & Trend Chart -->
+            <div class="w-full pt-2">
+              <svg viewBox="0 0 680 230" class="w-full h-56 overflow-visible" role="img" aria-label="7-day Job Discovery Activity chart">
+                <!-- Horizontal Gridlines -->
+                <line x1="40" y1="20" x2="660" y2="20" stroke="#1E293B" stroke-width="1"></line>
+                <line x1="40" y1="65" x2="660" y2="65" stroke="#1E293B" stroke-width="1"></line>
+                <line x1="40" y1="110" x2="660" y2="110" stroke="#1E293B" stroke-width="1"></line>
+                <line x1="40" y1="155" x2="660" y2="155" stroke="#1E293B" stroke-width="1"></line>
+                <line x1="40" y1="200" x2="660" y2="200" stroke="#334155" stroke-width="1"></line>
+
+                <!-- Y-Axis Labels -->
+                <text x="30" y="24" text-anchor="end" fill="#94A3B8" font-size="11" font-family="Inter, sans-serif">300</text>
+                <text x="30" y="69" text-anchor="end" fill="#94A3B8" font-size="11" font-family="Inter, sans-serif">225</text>
+                <text x="30" y="114" text-anchor="end" fill="#94A3B8" font-size="11" font-family="Inter, sans-serif">150</text>
+                <text x="30" y="159" text-anchor="end" fill="#94A3B8" font-size="11" font-family="Inter, sans-serif">75</text>
+                <text x="30" y="204" text-anchor="end" fill="#94A3B8" font-size="11" font-family="Inter, sans-serif">0</text>
+
+                <!-- Day 1: Nov 27 -->
+                <rect x="72" y="88" width="22" height="112" rx="4" fill="#3B82F6"></rect>
+                <rect x="98" y="152" width="22" height="48" rx="4" fill="#06B6D4"></rect>
+                <text x="96" y="220" text-anchor="middle" fill="#94A3B8" font-size="11" font-family="Inter, sans-serif">Nov 27</text>
+
+                <!-- Day 2: Nov 28 -->
+                <rect x="160" y="72" width="22" height="128" rx="4" fill="#3B82F6"></rect>
+                <rect x="186" y="144" width="22" height="56" rx="4" fill="#06B6D4"></rect>
+                <text x="184" y="220" text-anchor="middle" fill="#94A3B8" font-size="11" font-family="Inter, sans-serif">Nov 28</text>
+
+                <!-- Day 3: Nov 29 -->
+                <rect x="248" y="102" width="22" height="98" rx="4" fill="#3B82F6"></rect>
+                <rect x="274" y="160" width="22" height="40" rx="4" fill="#06B6D4"></rect>
+                <text x="272" y="220" text-anchor="middle" fill="#94A3B8" font-size="11" font-family="Inter, sans-serif">Nov 29</text>
+
+                <!-- Day 4: Nov 30 -->
+                <rect x="336" y="54" width="22" height="146" rx="4" fill="#3B82F6"></rect>
+                <rect x="362" y="132" width="22" height="68" rx="4" fill="#06B6D4"></rect>
+                <text x="360" y="220" text-anchor="middle" fill="#94A3B8" font-size="11" font-family="Inter, sans-serif">Nov 30</text>
+
+                <!-- Day 5: Dec 1 -->
+                <rect x="424" y="40" width="22" height="160" rx="4" fill="#3B82F6"></rect>
+                <rect x="450" y="122" width="22" height="78" rx="4" fill="#06B6D4"></rect>
+                <text x="448" y="220" text-anchor="middle" fill="#94A3B8" font-size="11" font-family="Inter, sans-serif">Dec 1</text>
+
+                <!-- Day 6: Dec 2 -->
+                <rect x="512" y="48" width="22" height="152" rx="4" fill="#3B82F6"></rect>
+                <rect x="538" y="126" width="22" height="74" rx="4" fill="#06B6D4"></rect>
+                <text x="536" y="220" text-anchor="middle" fill="#94A3B8" font-size="11" font-family="Inter, sans-serif">Dec 2</text>
+
+                <!-- Day 7: Dec 3 -->
+                <rect x="600" y="28" width="22" height="172" rx="4" fill="#3B82F6"></rect>
+                <rect x="626" y="108" width="22" height="92" rx="4" fill="#06B6D4"></rect>
+                <text x="624" y="220" text-anchor="middle" fill="#F8FAFC" font-weight="600" font-size="11" font-family="Inter, sans-serif">Dec 3</text>
+              </svg>
+            </div>
+          </article>
+
+          <!-- Recent Automation Activity -->
+          <article class="bg-card-surface border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-4">
+            <header class="flex items-center justify-between gap-2">
+              <h3 class="font-title text-title-lg text-on-surface">Recent Automation Activity</h3>
+              <a href="../activity-log/ActivityLog.html" class="font-label text-label-sm text-cyan-accent hover:underline shrink-0">View all</a>
+            </header>
+
+            <ul class="flex flex-col gap-3">
+              <li class="p-3 rounded bg-surface-container-low border border-outline-variant flex items-start justify-between gap-3">
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span class="font-title text-title-md text-on-surface">LinkedIn Keyword Scan</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">Java Developer, C2C • 42 posts</span>
+                  <span class="font-label text-label-sm text-on-surface-variant tabular-nums">4m ago</span>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">Success</span>
+              </li>
+
+              <li class="p-3 rounded bg-surface-container-low border border-outline-variant flex items-start justify-between gap-3">
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span class="font-title text-title-md text-on-surface">Recruiter Extraction</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">14 contacts enriched &amp; deduped</span>
+                  <span class="font-label text-label-sm text-on-surface-variant tabular-nums">19m ago</span>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">Success</span>
+              </li>
+
+              <li class="p-3 rounded bg-surface-container-low border border-outline-variant flex items-start justify-between gap-3">
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span class="font-title text-title-md text-on-surface">Outreach Queue Batch</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">12 drafts awaiting approval</span>
+                  <span class="font-label text-label-sm text-on-surface-variant tabular-nums">22m ago</span>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm shrink-0">Pending</span>
+              </li>
+
+              <li class="p-3 rounded bg-surface-container-low border border-outline-variant flex items-start justify-between gap-3">
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span class="font-title text-title-md text-on-surface">Gmail Bounce Retry</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">r.chen@northstar-it.com</span>
+                  <span class="font-label text-label-sm text-on-surface-variant tabular-nums">1h ago</span>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-sm shrink-0">Failed</span>
+              </li>
+            </ul>
+          </article>
+        </section>
+
+        <!-- Recent Job Posts Table -->
+        <section class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h3 class="font-title text-title-lg text-on-surface">Recent Job Posts</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">Latest relevant opportunities matched from LinkedIn</p>
+            </div>
+            <a href="../job-search/JobSearch.html" class="font-label text-label-lg text-electric-blue hover:underline">Open Job Search</a>
+          </div>
+
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-card-surface border border-outline-variant rounded-md overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-surface-container-low border-b border-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-4 py-3 text-on-surface-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">Job Title</span></th>
+                    <th scope="col" class="px-4 py-3 text-on-surface-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">Company</span></th>
+                    <th scope="col" class="px-4 py-3 text-on-surface-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">Location</span></th>
+                    <th scope="col" class="px-4 py-3 text-on-surface-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">Recruiter</span></th>
+                    <th scope="col" class="px-4 py-3 text-on-surface-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">Posted</span></th>
+                    <th scope="col" class="px-4 py-3 text-on-surface-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">Status</span></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant">
+                  <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                    <td class="px-4 py-3.5 text-on-surface"><span data-design-text-token="title-md" class="font-title text-title-md">Senior Java Developer (C2C)</span></td>
+                    <td class="px-4 py-3.5 text-on-surface-variant"><span data-design-text-token="body-sm" class="font-body text-body-sm">Apex Cloud Systems</span></td>
+                    <td class="px-4 py-3.5 text-on-surface-variant"><span data-design-text-token="body-sm" class="font-body text-body-sm">Austin, TX (Hybrid)</span></td>
+                    <td class="px-4 py-3.5 text-on-surface"><span data-design-text-token="body-sm" class="font-body text-body-sm">Priya Nair</span></td>
+                    <td class="px-4 py-3.5 text-on-surface-variant tabular-nums"><span data-design-text-token="body-sm" class="font-body text-body-sm">2h ago</span></td>
+                    <td class="px-4 py-3.5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Extracted</span></td>
+                  </tr>
+                  <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                    <td class="px-4 py-3.5 text-on-surface"><span data-design-text-token="title-md" class="font-title text-title-md">Lead Java Microservices Engineer (W2)</span></td>
+                    <td class="px-4 py-3.5 text-on-surface-variant"><span data-design-text-token="body-sm" class="font-body text-body-sm">Meridian FinTech</span></td>
+                    <td class="px-4 py-3.5 text-on-surface-variant"><span data-design-text-token="body-sm" class="font-body text-body-sm">Charlotte, NC (Remote)</span></td>
+                    <td class="px-4 py-3.5 text-on-surface"><span data-design-text-token="body-sm" class="font-body text-body-sm">Marcus Vance</span></td>
+                    <td class="px-4 py-3.5 text-on-surface-variant tabular-nums"><span data-design-text-token="body-sm" class="font-body text-body-sm">3h ago</span></td>
+                    <td class="px-4 py-3.5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Pending Email</span></td>
+                  </tr>
+                  <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                    <td class="px-4 py-3.5 text-on-surface"><span data-design-text-token="title-md" class="font-title text-title-md">Bench Sales Account Executive</span></td>
+                    <td class="px-4 py-3.5 text-on-surface-variant"><span data-design-text-token="body-sm" class="font-body text-body-sm">Vanguard Talent Group</span></td>
+                    <td class="px-4 py-3.5 text-on-surface-variant"><span data-design-text-token="body-sm" class="font-body text-body-sm">Dallas, TX (On-site)</span></td>
+                    <td class="px-4 py-3.5 text-on-surface"><span data-design-text-token="body-sm" class="font-body text-body-sm">Elena Rostova</span></td>
+                    <td class="px-4 py-3.5 text-on-surface-variant tabular-nums"><span data-design-text-token="body-sm" class="font-body text-body-sm">5h ago</span></td>
+                    <td class="px-4 py-3.5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Email Sent</span></td>
+                  </tr>
+                  <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                    <td class="px-4 py-3.5 text-on-surface"><span data-design-text-token="title-md" class="font-title text-title-md">Full-Stack Java &amp; React Developer (Hotlist)</span></td>
+                    <td class="px-4 py-3.5 text-on-surface-variant"><span data-design-text-token="body-sm" class="font-body text-body-sm">Stratos Digital</span></td>
+                    <td class="px-4 py-3.5 text-on-surface-variant"><span data-design-text-token="body-sm" class="font-body text-body-sm">Chicago, IL (Remote)</span></td>
+                    <td class="px-4 py-3.5 text-on-surface"><span data-design-text-token="body-sm" class="font-body text-body-sm">Devon Brooks</span></td>
+                    <td class="px-4 py-3.5 text-on-surface-variant tabular-nums"><span data-design-text-token="body-sm" class="font-body text-body-sm">7h ago</span></td>
+                    <td class="px-4 py-3.5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Extracted</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      sidebar.classList.toggle('-translate-x-full');
+      backdrop.classList.toggle('hidden');
+    }
+
+    function toggleSidebarCollapse() {
+      const sidebar = document.getElementById('app-sidebar');
+      const labels = document.querySelectorAll('.sidebar-label');
+      const isCollapsed = sidebar.classList.contains('w-[72px]');
+      if (isCollapsed) {
+        sidebar.classList.remove('w-[72px]');
+        sidebar.classList.add('w-60');
+        labels.forEach(el => el.classList.remove('hidden'));
+      } else {
+        sidebar.classList.remove('w-60');
+        sidebar.classList.add('w-[72px]');
+        labels.forEach(el => el.classList.add('hidden'));
+      }
+    }
+
+    function toggleNotifications() {
+      document.getElementById('notifications-popover').classList.toggle('hidden');
+    }
+
+    function simulateDashboardRefresh() {
+      const banner = document.getElementById('sync-banner');
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+    }
+  </script>
+
+
+</body></html>
